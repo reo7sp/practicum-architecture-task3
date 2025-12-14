@@ -1,0 +1,33 @@
+@startuml
+!include <C4/C4_Container>
+
+Person(user, "Клиент банка")
+Person(manager, "Сотрудник кол-центра")
+
+Boundary(internetBank,  "Интернет-банк") {
+    Container(apiGateway, "API Gateway", "go")
+    Container(deposit, "Микросервис для работы с депозитами", "go")
+    ContainerDb(dbIB, "База данных", "MS SQL")
+}
+
+Boundary(callSystem, "Система кол-центра") {
+    Container(callWeb, "Веб-интерфейс", "React.js")
+    Container(callBackend, "Система кол-центра", "Java Spring Boot")
+    ContainerDb(dbCall, "База данных", "PostgreSQL")
+}
+
+System(abs, "Автоматизированная банковская система (АБС)")
+
+System_Ext(email, "Почтовый сервер")
+
+Rel(user, manager, "Звонит в кол-центр")
+Rel(manager, callWeb, "Просматривает актуальные ставки")
+Rel(callWeb, callBackend, "Чтение/Отправка данных")
+Rel(callBackend, apiGateway, "Чтение/Отправка данных")
+Rel(callBackend, dbCall, "Чтение/Изменение данных")
+Rel(apiGateway, deposit, "Чтение ставок по депозитам")
+Rel(deposit, dbIB, "Чтение актуальных ставок")
+Rel(abs, dbIB, "Публикация актуальных ставок")
+Rel(abs, email, "Отправка письма со ставками в партнерский кол-центр")
+
+@enduml

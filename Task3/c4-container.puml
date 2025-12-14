@@ -1,0 +1,40 @@
+@startuml
+!include <C4/C4_Container>
+
+Person(user, "Клиент банка")
+Person(manager, "Менеджер бэк-офиса")
+
+Boundary(internetBank,  "Интернет-банк") {
+    Container(web, "Интернет-банк", "ASP.NET MVC 4.5")
+    Container(apiGateway, "API Gateway", "go")
+    Container(monolit, "Ядро интернет-банка (на платформе подрядчика)", "ASP.NET MVC 4.5")
+    Container(deposit, "Микросервис для работы с депозитами", "go")
+    ContainerDb(dbIB, "База данных", "MS SQL")
+}
+
+ContainerQueue(kafka, "Сервис очереди событий", "Kafka")
+
+Boundary(absSystem, "Автоматизированная банковская система (АБС)") {
+    Container(abs, "Автоматизированная банковская система (АБС)", "Delphi")
+    Container(absDep, "Микросервис для работы с депозитами", "go")
+    ContainerDb(dbABS, "База данных", "Oracle")
+}
+
+System_Ext(smsgateway, "СМС-шлюз телеком-оператора")
+
+Rel(user, web, "Авторизация/Просмотр страницы с депозитами/Подача заявки")
+Rel(web, apiGateway, "Чтение/Отправка данных")
+Rel(apiGateway, monolit, "Авторизация")
+Rel(apiGateway, deposit, "Чтение данных по депозитам/Отправка заявки на открытие")
+Rel(monolit, smsgateway, "Отправка СМС")
+Rel(monolit, dbIB, "Чтение данных")
+Rel(abs, smsgateway, "Отправка СМС")
+Rel(deposit, dbIB, "Чтение актуальных ставок")
+Rel(abs, dbIB, "Публикация актуальных ставок")
+Rel_U(deposit, kafka, "Создание заявки на открытие депозита")
+Rel(absDep, kafka, "Чтение заявок на открытие депозита")
+Rel(absDep, dbABS, "Создание заявки на открытие депозита")
+Rel(abs, dbABS, "Чтение/Изменение данных")
+Rel(manager, abs, "Обработка заявки на открытие депозита")
+
+@enduml

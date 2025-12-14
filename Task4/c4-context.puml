@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Context>
+
+Person(user, "Клиент банка")
+Person(manager, "Сотрудник кол-центра")
+
+System(call, "Система кол-центра")
+System(internetBank, "Интернет-банк")
+
+Rel(user, manager, "Звонит в кол-центр")
+Rel(manager, call, "Просматривает актуальные ставки")
+Rel(call, internetBank, "Запрашивает актуальные ставки")
+
+@enduml

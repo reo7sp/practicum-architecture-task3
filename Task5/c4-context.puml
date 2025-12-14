@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Context>
+
+Person(user, "Клиент банка")
+Person(manager, "Менеджер бэк-офиса")
+
+System(internetBank, "Интернет-банк")
+System(abs, "Автоматизированная банковская система (АБС)")
+
+System_Ext(telecom, "Телеком-оператор")
+
+Rel_R(user, internetBank, "Авторизация/Просмотр страницы с кредитами/Подача заявки")
+Rel(internetBank, telecom, "Отправка СМС")
+Rel(abs, telecom, "Отправка СМС")
+Rel(telecom, user, "Отправка СМС")
+Rel(abs, internetBank, "Публикация актуальных предложений")
+Rel(internetBank, abs, "Создание заявки на открытие кредита")
+Rel(manager, abs, "Обработка заявки на открытие кредита")
+
+@enduml
