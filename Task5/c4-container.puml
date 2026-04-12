@@ -1,0 +1,41 @@
+@startuml
+!include <C4/C4_Container>
+
+Person(user, "Клиент банка")
+Person(manager, "Менеджер бэк-офиса")
+
+Boundary(internetBank,  "Интернет-банк") {
+    Container(web, "Интернет-банк", "ASP.NET MVC 4.5")
+    Container(apiGateway, "API Gateway", "go")
+    Container(monolit, "Ядро интернет-банка (на платформе подрядчика)", "ASP.NET MVC 4.5")
+    Container(credit, "Микросервис для работы с кредитами", "go")
+    ContainerDb(dbIB, "База данных", "MS SQL")
+}
+
+ContainerQueue(kafka, "Сервис очереди событий", "Kafka")
+
+Boundary(absSystem, "Автоматизированная банковская система (АБС)") {
+    Container(abs, "Автоматизированная банковская система (АБС)", "Delphi")
+    Container(absCred, "Микросервис для работы с кредитами", "go")
+    ContainerDb(dbABS, "База данных", "Oracle")
+}
+
+System_Ext(smsgateway, "СМС-шлюз телеком-оператора")
+
+Rel(user, web, "Авторизация/Просмотр страницы с кредитами/Подача заявки")
+Rel(web, apiGateway, "Чтение/Отправка данных", "JSON/HTTPs")
+Rel(apiGateway, monolit, "Авторизация", "JSON/HTTPs")
+Rel(apiGateway, credit, "Чтение данных по кредитным предложениям/Отправка заявки на открытие", "JSON/HTTPs")
+Rel(monolit, smsgateway, "Отправка СМС", "JSON/HTTPs")
+Rel(monolit, dbIB, "Чтение данных")
+Rel(abs, smsgateway, "Отправка СМС")
+Rel(credit, dbIB, "Чтение актуальных преложений")
+Rel(abs, dbIB, "Публикация актуальных преложений")
+Rel_U(credit, kafka, "Создание заявки на открытие кредита", "JSON")
+Rel(absCred, kafka, "Чтение заявок на открытие кредита", "JSON")
+Rel(absCred, dbABS, "Создание заявки на открытие кредита", "JSON")
+Rel(abs, dbABS, "Чтение/Изменение данных")
+Rel(manager, abs, "Обработка заявки на открытие кредита")
+
+@enduml
+
